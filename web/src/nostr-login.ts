@@ -137,6 +137,22 @@ export interface RemoteSignerOptions {
 }
 
 /**
+ * Absolute URL of the app icon, for the `image` param of the nostrconnect URI.
+ *
+ * Amber fetches it itself to draw the approval screen and its connected-apps
+ * list, so it has to be absolute and public, not a relative path. It is built
+ * from the page's own origin plus Vite's base path (`/app/` in production,
+ * `/` in dev), so self-hosted and dev builds point at their own icon rather
+ * than ours. Without a `location` (tests, workers) there is no origin to
+ * build on, so the param is left out.
+ */
+export function appIconUrl(): string | undefined {
+  if (typeof location === 'undefined') return undefined
+  const base = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '/'
+  return new URL(`${base.replace(/\/?$/, '/')}icon-512.png`, location.origin).href
+}
+
+/**
  * Begin a NIP-46 remote-signer login.
  *
  * Returns immediately with the URI to display, plus a promise that settles
@@ -164,6 +180,7 @@ export function startRemoteSignerLogin(
       : {}),
     name: 'Nalgorithm',
     url: typeof location !== 'undefined' ? location.origin : undefined,
+    image: appIconUrl(),
   })
 
   const controller = new AbortController()
