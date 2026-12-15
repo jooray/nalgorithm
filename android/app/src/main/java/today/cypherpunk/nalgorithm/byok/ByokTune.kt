@@ -232,7 +232,7 @@ internal fun ByokTune(c: ByokController, graph: AppGraph, modifier: Modifier) {
                     "Remember my API key on this device",
                     "Off keeps the key only while the app runs; you enter it again after the app is closed. Use this on shared devices.",
                 )
-                ModelInput("Model (scoring)", d.model, { v -> edit { it.copy(model = v.trim()) } }, "deepseek-v4-flash-0731", c.catalog, focus[SetupField.Model])
+                ModelInput("Model (scoring)", d.model, { v -> edit { it.copy(model = v.trim()) } }, "deepseek-v4-1-flash-1214", c.catalog, focus[SetupField.Model])
                 FieldHint("Does the bulk of the work. Keep it cheap and fast.")
                 FilledTonalButton(onClick = {
                     busyTest = true

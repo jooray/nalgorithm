@@ -9,7 +9,7 @@
   "rankingApi": {
     "apiBaseUrl": "https://api.venice.ai/api/v1",
     "apiKey": "$VENICE_API_KEY",
-    "model": "deepseek-v4-flash-0731",
+    "model": "deepseek-v4-1-flash-1214",
     "batchSize": 20,
     "concurrency": 3
   },

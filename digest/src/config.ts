@@ -14,7 +14,7 @@ export interface ApiConfig {
   apiKey: string
   model: string
   /**
-   * Reasoning budget for models that support it (Venice: `deepseek-v4-flash-0731`,
+   * Reasoning budget for models that support it (Venice: `deepseek-v4-1-flash-1214`,
    * `kimi-k2-6`, ...). Omitted from the request when unset.
    */
   reasoningEffort?: ReasoningEffort

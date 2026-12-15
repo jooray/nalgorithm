@@ -26,7 +26,7 @@ data class ByokSettings(
     @Transient val apiKey: String = "",
     // Cheap, fast, and reliable at the batched-JSON scoring this app does. Keep it pointing
     // at a model that is live in the provider's catalog: a delisted default fails every first run.
-    val model: String = "deepseek-v4-flash-0731",
+    val model: String = "deepseek-v4-1-flash-1214",
     /** `chat` scores with [model]; `decision` with [decisionModel] on Venice's /decisions. */
     val scorer: String = "chat",
     val decisionModel: String = "jev-latest",

@@ -285,7 +285,7 @@ export interface ChatMessage {
  * Reasoning budget for models that support it.
  *
  * Sent as OpenAI's `reasoning_effort`. Venice honours it on models whose
- * `supportsReasoningEffort` is true (e.g. `deepseek-v4-flash-0731`, which
+ * `supportsReasoningEffort` is true (e.g. `deepseek-v4-1-flash-1214`, which
  * otherwise defaults to `high`); models without support ignore the field.
  */
 export type ReasoningEffort = 'none' | 'minimal' | 'low' | 'medium' | 'high' | 'max'

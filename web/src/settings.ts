@@ -123,7 +123,7 @@ const DEFAULTS: AppSettings = {
   // Cheap, fast, and reliable at the batched-JSON scoring this app does.
   // Keep this pointing at a model that is actually live in the provider's
   // catalog — a delisted default makes the first run fail for every new user.
-  model: 'deepseek-v4-flash-0731',
+  model: 'deepseek-v4-1-flash-1214',
   scorer: 'chat',
   decisionModel: 'jev-latest',
   // Blank means "reuse the scoring model". A digest runs once over ~15 posts,

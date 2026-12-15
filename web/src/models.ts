@@ -37,7 +37,7 @@ export function isVenice(apiBaseUrl: string): boolean {
  * predict. Only entries actually present in the fetched catalog are offered.
  */
 const VENICE_PREFERENCES = {
-  scoring: ['deepseek-v4-flash-0731', 'deepseek-v4-flash', 'google-gemma-3-27b-it', 'qwen3-6-27b'],
+  scoring: ['deepseek-v4-1-flash-1214', 'google-gemma-3-27b-it', 'qwen3-6-27b'],
   digest: ['kimi-k3-1-pro', 'kimi-k2-6', 'claude-sonnet-5-5', 'qwen-3-6-plus'],
   learner: ['kimi-k3-1-pro', 'kimi-k2-6', 'qwen-3-6-plus'],
 } as const
