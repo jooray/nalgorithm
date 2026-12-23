@@ -6,6 +6,17 @@
 <title>nalgorithm: hear what mattered on Nostr</title>
 <meta name="description" content="Your Nostr feed ranked by what you say you care about, and read to you as a spoken digest each morning. Every score shows its reason. Open source.">
 <meta name="theme-color" content="#6B3DF5">
+<link rel="canonical" href="https://nalgorithm.cypherpunk.today/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="nalgorithm">
+<meta property="og:url" content="https://nalgorithm.cypherpunk.today/">
+<meta property="og:title" content="nalgorithm: hear what mattered on Nostr">
+<meta property="og:description" content="Your Nostr feed ranked by what you say you care about, and read to you as a spoken digest each morning. Every score shows its reason.">
+<meta property="og:image" content="https://nalgorithm.cypherpunk.today/assets/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Hear what mattered on Nostr: the nalgorithm digest player on violet">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/icon-192.png">
 <style>
 :root {
@@ -67,7 +78,10 @@ header.top { display: flex; align-items: center; justify-content: space-between;
 .wave i.on { background: #fff; }
 .speed { margin-left: auto; min-width: 56px; min-height: 44px; border-radius: 999px; border: 2px solid rgba(255,255,255,.5); background: transparent; color: #fff; font: 700 .95rem/1 inherit; cursor: pointer; }
 .transcript { color: rgba(255,255,255,.88); font-size: .95rem; }
-.transcript summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.transcript summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; gap: .5rem; font-weight: 600; }
+.transcript summary::before { content: ""; width: .5rem; height: .5rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .15s ease; }
+.transcript[open] summary::before { transform: rotate(45deg); }
+.transcript summary::-webkit-details-marker { display: none; }
 .transcript p { margin: .5rem 0; }
 .caption { margin: 0; font-size: .85rem; color: rgba(255,255,255,.75); }
 
@@ -96,6 +110,7 @@ h2 { margin: 0 0 .5rem; font-size: clamp(1.8rem, 4.5vw, 3rem); line-height: 1.05
 .note p { margin: .15rem 0 .5rem; }
 .score { display: inline-flex; gap: .5rem; align-items: center; flex-wrap: wrap; font-size: .92rem; }
 .pill { background: var(--accent); color: var(--on-accent); font-weight: 800; border-radius: 999px; padding: .15rem .65rem; font-variant-numeric: tabular-nums; }
+.note.low .pill { background: var(--line); color: var(--text); }
 .reason { color: var(--accent-text); font-weight: 600; }
 .reason.none { color: var(--muted); font-weight: 400; }
 
@@ -121,8 +136,9 @@ h2 { margin: 0 0 .5rem; font-size: clamp(1.8rem, 4.5vw, 3rem); line-height: 1.05
 /* Pricing */
 .prices { display: grid; gap: 1rem; }
 @media (min-width: 52rem) { .prices { grid-template-columns: 1fr 1fr; } }
-.price { border-radius: 24px; padding: 1.5rem; border: 2px solid var(--line); background: var(--surface); }
+.price { display: flex; flex-direction: column; border-radius: 24px; padding: 1.5rem; border: 2px solid var(--line); background: var(--surface); }
 .price.paid { border-color: var(--accent-text); }
+.price .go { margin: auto 0 0; padding-top: 1.25rem; }
 .price h3 { margin: 0; font-size: 1.3rem; }
 .big { font-size: clamp(2rem, 6vw, 3.2rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.05; margin: .5rem 0; }
 .price ul { padding-left: 1.1rem; margin: .75rem 0 0; color: var(--muted); }
@@ -231,12 +247,6 @@ footer a { text-decoration-color: var(--line); }
       </div>
     </section>
 
-    <section id="news" aria-labelledby="news-h">
-      <h2 id="news-h">Latest from the project.</h2>
-      <p class="sub">Release notes and progress, straight from the nalgorithm account on Nostr. These posts load from public relays when you scroll here.</p>
-      <div class="live" data-nostr-live data-nprofile="nprofile1qqsxmw683gykp784cx9gqx6hm9ehzxc4gavgm3rd9tmln8z7f6hn4uqpr3mhxue69uhkummnw3ezucmewp5x2unsw4hxktn5dajxz7gpzemhxue69uhhyetvv9ujuurjd9kkzmpwdejhgqg5waehxw309aex2mrp0yhxgctdw4eju6t0jxukqy" data-relays="wss://nostr.cypherpunk.today,wss://relay.primal.net" data-layout="cards" data-limit="6" data-lang="en"></div>
-    </section>
-
     <section aria-labelledby="why-h">
       <h2 id="why-h">Two ways in, one product.</h2>
       <p class="sub">Listen first, then skim. Everything in the digest links back to the original notes, like show notes for a podcast.</p>
@@ -279,7 +289,7 @@ footer a { text-decoration-color: var(--line); }
             <li>Pay any amount over Lightning, credited pro rata: 5,000 sats is 15 days, minimum 1,000.</li>
             <li>Pay during your trial and the unused days are kept.</li>
           </ul>
-          <p style="margin-top:1.25rem"><a class="btn btn-accent" href="app/?mode=hosted">Start the free trial</a></p>
+          <p class="go"><a class="btn btn-accent" href="app/?mode=hosted">Start the free trial</a></p>
         </div>
         <div class="price">
           <h3>Bring your own key</h3>
@@ -291,7 +301,7 @@ footer a { text-decoration-color: var(--line); }
             <li>Your key stays in your browser. No server of ours is in the path.</li>
             <li>Same screens and show notes. Digests are written in your browser when you ask; there is no scheduled DM.</li>
           </ul>
-          <p style="margin-top:1.25rem"><a class="btn btn-ghost" href="app/?mode=byok">Use my own key</a></p>
+          <p class="go"><a class="btn btn-ghost" href="app/?mode=byok">Use my own key</a></p>
         </div>
       </div>
       <div class="bundle">
@@ -300,6 +310,12 @@ footer a { text-decoration-color: var(--line); }
         <p>Separately the three cost 35,000 sats.</p>
       </div>
       <p class="fine">If billing is ever unreachable, the free features keep working. Trial, refunds, privacy and support: <a href="https://cypherpunk.today/terms/">the terms page</a>.</p>
+    </section>
+
+    <section id="news" aria-labelledby="news-h">
+      <h2 id="news-h">Latest from the project.</h2>
+      <p class="sub">Release notes and progress, straight from the nalgorithm account on Nostr. These posts load from public relays when you scroll here.</p>
+      <div class="live" data-nostr-live data-nprofile="nprofile1qqsxmw683gykp784cx9gqx6hm9ehzxc4gavgm3rd9tmln8z7f6hn4uqpr3mhxue69uhkummnw3ezucmewp5x2unsw4hxktn5dajxz7gpzemhxue69uhhyetvv9ujuurjd9kkzmpwdejhgqg5waehxw309aex2mrp0yhxgctdw4eju6t0jxukqy" data-relays="wss://nostr.cypherpunk.today,wss://relay.primal.net" data-layout="cards" data-limit="6" data-lang="en"></div>
     </section>
 
     <div class="final">
@@ -316,7 +332,7 @@ footer a { text-decoration-color: var(--line); }
   </footer>
 </div>
 
-<script src="assets/nostr-live-1.0.1.js" defer></script>
+<script src="assets/nostr-live-1.1.1.js" defer></script>
 <script>
 (function () {
   // ---- install section: on Android the native app comes first; elsewhere the web app is the answer ----
@@ -416,14 +432,14 @@ footer a { text-decoration-color: var(--line); }
   function render() {
     var list = scoreAll(); box.innerHTML = ''
     list.forEach(function (r, i) {
-      var d = document.createElement('article'); d.className = 'note' + (i === 0 ? ' top' : '')
+      var d = document.createElement('article'); d.className = 'note' + (i === 0 ? ' top' : '') + (r.s < 5 ? ' low' : '')
       var av = document.createElement('div'); av.className = 'av'; av.style.background = r.x.c; av.textContent = r.x.n[0].toUpperCase(); av.setAttribute('aria-hidden', 'true')
       var body = document.createElement('div')
       var who = document.createElement('div'); who.className = 'who'; who.innerHTML = '<b></b><span></span>'; who.firstChild.textContent = r.x.n; who.lastChild.textContent = '@' + r.x.n
       var p = document.createElement('p'); p.textContent = r.x.t
       var sc = document.createElement('div'); sc.className = 'score'
       var pill = document.createElement('span'); pill.className = 'pill'; pill.textContent = r.s.toFixed(1)
-      var why = document.createElement('span'); why.className = 'reason' + (r.reason ? '' : ' none'); why.textContent = r.reason || 'No match for your prompt'
+      var why = document.createElement('span'); why.className = 'reason' + (r.s < 5 ? ' none' : ''); why.textContent = r.reason || 'No match for your prompt'
       sc.appendChild(pill); sc.appendChild(why)
       body.appendChild(who); body.appendChild(p); body.appendChild(sc)
       d.appendChild(av); d.appendChild(body); box.appendChild(d)
