@@ -89,6 +89,14 @@ export function pubkeyToHex(input: string): string {
 }
 
 /**
+ * A 64-character hex key or event id, lowercased, or null. Tags are free text, and one value
+ * that is not hex makes a relay refuse the whole filter, so everyone else in it is lost too.
+ */
+function hexId(value: string | undefined): string | null {
+  return value && /^[0-9a-f]{64}$/i.test(value) ? value.toLowerCase() : null
+}
+
+/**
  * Check if a kind 1 event is a reply (has root or reply e-tags).
  */
 function isReply(event: NostrEvent): boolean {
@@ -114,15 +122,16 @@ function isQuotePost(event: NostrEvent): boolean {
  * Returns the first mention e-tag ID, or tries to decode a nostr: reference.
  */
 function getQuotedEventId(event: NostrEvent): string | null {
-  // First check q tags (NIP-18 quote reposts)
-  const qTag = event.tags.find((t: string[]) => t[0] === 'q')
-  if (qTag?.[1]) return qTag[1]
+  // First check q tags (NIP-18 quote reposts). A q tag may also name an article
+  // by address (30023:pubkey:d), which is not an event id.
+  const qTag = event.tags.find((t: string[]) => t[0] === 'q' && hexId(t[1]))
+  if (qTag) return hexId(qTag[1])
 
   // Then check e-tags with "mention" marker
   const mentionTag = event.tags.find(
-    (t: string[]) => t[0] === 'e' && t[3] === 'mention'
+    (t: string[]) => t[0] === 'e' && t[3] === 'mention' && hexId(t[1])
   )
-  if (mentionTag?.[1]) return mentionTag[1]
+  if (mentionTag) return hexId(mentionTag[1])
 
   // Try to decode nostr: references from content
   const match = event.content.match(/nostr:(nevent1[a-z0-9]+|note1[a-z0-9]+)/i)
@@ -140,11 +149,11 @@ function getQuotedEventId(event: NostrEvent): string | null {
 }
 
 /**
- * Extract the original event ID from a kind 6 repost.
+ * Extract the event ID a kind 6 repost or a kind 7 reaction points at.
  */
 function getRepostedEventId(event: NostrEvent): string | null {
-  const eTag = event.tags.find((t: string[]) => t[0] === 'e')
-  return eTag?.[1] ?? null
+  const eTag = event.tags.find((t: string[]) => t[0] === 'e' && hexId(t[1]))
+  return hexId(eTag?.[1])
 }
 
 /**
@@ -235,9 +244,10 @@ export function createFetcher(config: FetcherConfig): Fetcher {
 
     if (!event) return []
 
-    return event.tags
-      .filter((t: string[]) => t[0] === 'p' && t[1])
-      .map((t: string[]) => t[1])
+    const follows = event.tags
+      .map((t: string[]) => (t[0] === 'p' ? hexId(t[1]) : null))
+      .filter((hex): hex is string => hex !== null)
+    return [...new Set(follows)]
   }
 
   async function getPosts(
@@ -412,8 +422,8 @@ export function createFetcher(config: FetcherConfig): Fetcher {
     for (const reaction of reactions) {
       // Only positive reactions ("+", "", or emoji that isn't "-")
       if (reaction.content === '-') continue
-      const eTag = reaction.tags.find((t: string[]) => t[0] === 'e')
-      if (eTag?.[1]) likedEventIds.push(eTag[1])
+      const liked = getRepostedEventId(reaction)
+      if (liked) likedEventIds.push(liked)
     }
 
     if (likedEventIds.length === 0) return Object.assign([], page)

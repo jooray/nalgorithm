@@ -221,35 +221,35 @@ async function chatCompletionStreamRaw(
       }
     }
 
+    const takeLine = (line: string): void => {
+      if (!line.startsWith('data:')) return
+      const data = line.slice(5).trim()
+      if (!data || data === '[DONE]') return
+      try {
+        const parsed = JSON.parse(data) as {
+          choices?: Array<{ delta?: { content?: string } }>
+        }
+        const piece = parsed.choices?.[0]?.delta?.content
+        if (piece) {
+          full += piece
+          onDelta(piece)
+        }
+      } catch {
+        // A malformed frame is not worth aborting a good stream over.
+      }
+    }
+
     for (;;) {
       const chunk = await readWithIdleLimit()
+      buffer += chunk.done ? decoder.decode() : decoder.decode(chunk.value, { stream: true })
+
+      // Every frame we read is one `data:` line. Servers end lines with \n or
+      // \r\n, and some close without a blank line after the last frame, so read
+      // line by line; a chunk can split a line, so keep the partial one.
+      const lines = buffer.split('\n')
+      buffer = chunk.done ? '' : (lines.pop() ?? '')
+      for (const line of lines) takeLine(line)
       if (chunk.done) break
-      buffer += decoder.decode(chunk.value, { stream: true })
-
-      // Server-sent events are separated by blank lines; a chunk can split one,
-      // so keep the trailing partial in the buffer.
-      const events = buffer.split('\n\n')
-      buffer = events.pop() ?? ''
-
-      for (const event of events) {
-        for (const line of event.split('\n')) {
-          if (!line.startsWith('data:')) continue
-          const data = line.slice(5).trim()
-          if (!data || data === '[DONE]') continue
-          try {
-            const parsed = JSON.parse(data) as {
-              choices?: Array<{ delta?: { content?: string } }>
-            }
-            const piece = parsed.choices?.[0]?.delta?.content
-            if (piece) {
-              full += piece
-              onDelta(piece)
-            }
-          } catch {
-            // A malformed frame is not worth aborting a good stream over.
-          }
-        }
-      }
     }
   } finally {
     clearIdle()
