@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.19.3 — 2026-12-24
+
+People you follow no longer go missing because of one broken entry.
+
+### Feed
+- One malformed key in a follow list made relays refuse the request for up to 200 people at once, so their notes were missing. Broken entries are now skipped. The same goes for quoted, boosted and liked notes. Android 1.0.5 does the same.
+
+### Models
+- A provider that ends its lines with CRLF, or closes without a blank line after the last piece, no longer gives an empty digest.
+- The default DeepSeek model is deepseek-v4-1-flash-1214.
+
 ## 0.19.2 — 2026-10-15
 
 Reader feedback: a quote of a long note filled the screen.
