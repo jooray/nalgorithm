@@ -189,6 +189,33 @@ class FetcherTest {
     }
 
     @Test
+    fun `broken ids in tags are left out, so a strict relay still answers for the rest`() = runBlocking {
+        val good = pk(9)
+        val now = System.currentTimeMillis() / 1000
+        val hex = Regex("[0-9a-f]{64}")
+        val pool = FakePool { _, f ->
+            // Like strfry and most relays: one value that is not hex closes the whole request.
+            if ((f.ids.orEmpty() + f.authors.orEmpty()).any { !hex.matches(it) }) return@FakePool emptyList()
+            when {
+                f.ids != null -> f.ids.filter { it == good }.map { NostrEvent(it, pk(5), 5, 1, emptyList(), "the original") }
+                f.kinds == listOf(3) -> listOf(NostrEvent("k3", pk(1), 1, 3, listOf(listOf("p", pk(2)), listOf("p", "npub1junk"), listOf("p"), listOf("p", pk(11).uppercase()), listOf("p", pk(2)))))
+                f.kinds == listOf(7) -> listOf(
+                    NostrEvent("l1", pk(1), 1, 7, listOf(listOf("e", "note1junk")), "+"),
+                    NostrEvent("l2", pk(1), 1, 7, listOf(listOf("e", good)), "+"),
+                )
+                else -> listOf(
+                    NostrEvent("q1", pk(2), now - 1, 1, listOf(listOf("q", "30023:${pk(5)}:slug")), "see nostr:note1qqqq"),
+                    NostrEvent("q2", pk(2), now - 2, 1, listOf(listOf("q", good)), "see nostr:note1qqqq"),
+                )
+            }
+        }
+        val fetcher = Fetcher(pool, main)
+        assertEquals(listOf(pk(2), pk(11)), fetcher.getFollows(pk(1)))
+        assertEquals(listOf(null, "the original"), fetcher.getPosts(listOf(pk(2))).map { it.quotedPost?.content })
+        assertEquals(listOf("the original"), fetcher.getLikes(pk(1), 200, null, null).likes.map { it.content })
+    }
+
+    @Test
     fun `follows come from the newest kind 3`() = runBlocking {
         val pool = FakePool { relay, _ ->
             if (relay == main[0]) {
@@ -300,7 +327,7 @@ class FetcherTest {
         assertFalse(Fetcher.isReply(ev(listOf(listOf("e", "")))))
         assertFalse(Fetcher.isReply(ev(listOf(listOf("q", "x")))))
         assertTrue(Fetcher.isQuotePost(ev(emptyList(), "see nostr:note1abc")))
-        assertEquals("qq", Fetcher.getQuotedEventId(ev(listOf(listOf("e", "m", "", "mention"), listOf("q", "qq")))))
+        assertEquals(pk(9), Fetcher.getQuotedEventId(ev(listOf(listOf("e", pk(8), "", "mention"), listOf("q", pk(9))))))
         assertNull(Fetcher.parseRepostContent(ev(emptyList(), "{\"id\":\"x\"}")))
     }
 }

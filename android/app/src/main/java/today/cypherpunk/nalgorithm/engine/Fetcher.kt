@@ -71,6 +71,14 @@ class Fetcher(
             return out
         }
 
+        private val HEX_ID = Regex("[0-9a-f]{64}", RegexOption.IGNORE_CASE)
+
+        /**
+         * A 64-character hex key or event id, lowercased, or null. Tags are free text, and one value
+         * that is not hex makes a relay refuse the whole filter, so everyone else in it is lost too.
+         */
+        private fun hexId(value: String?): String? = value?.takeIf { HEX_ID.matches(it) }?.lowercase()
+
         /** A kind-1 reply: nostr-tools' nip10 finds a root or reply (marked, or positional e tags). */
         internal fun isReply(event: NostrEvent): Boolean =
             event.tags.any { it.size > 1 && it[0] == "e" && it[1].isNotEmpty() && it.getOrNull(3) != "mention" }
@@ -81,10 +89,10 @@ class Fetcher(
         internal fun isQuotePost(event: NostrEvent): Boolean =
             QUOTE_REF.containsMatchIn(event.content) || event.tags.any { it.firstOrNull() == "e" && it.getOrNull(3) == "mention" }
 
-        /** The quoted event: a q tag, a mention e tag, or a nostr: reference in the text. */
+        /** The quoted event: a q tag (unless it names an article by address), a mention e tag, or a nostr: reference in the text. */
         internal fun getQuotedEventId(event: NostrEvent): String? {
-            event.tags.firstOrNull { it.firstOrNull() == "q" }?.getOrNull(1)?.takeIf { it.isNotEmpty() }?.let { return it }
-            event.tags.firstOrNull { it.firstOrNull() == "e" && it.getOrNull(3) == "mention" }?.getOrNull(1)?.takeIf { it.isNotEmpty() }?.let { return it }
+            event.tags.firstNotNullOfOrNull { t -> if (t.firstOrNull() == "q") hexId(t.getOrNull(1)) else null }?.let { return it }
+            event.tags.firstNotNullOfOrNull { t -> if (t.firstOrNull() == "e" && t.getOrNull(3) == "mention") hexId(t.getOrNull(1)) else null }?.let { return it }
             val match = QUOTE_REF_CAPTURE.find(event.content) ?: return null
             return try {
                 when (val d = Nip19.decode(match.groupValues[1])) {
@@ -97,7 +105,9 @@ class Fetcher(
             }
         }
 
-        internal fun getRepostedEventId(event: NostrEvent): String? = event.tags.firstOrNull { it.firstOrNull() == "e" }?.getOrNull(1)
+        /** The event a kind 6 repost or a kind 7 reaction points at. */
+        internal fun getRepostedEventId(event: NostrEvent): String? =
+            event.tags.firstNotNullOfOrNull { t -> if (t.firstOrNull() == "e") hexId(t.getOrNull(1)) else null }
 
         /** The original event, when a kind 6 carries it as its content. */
         internal fun parseRepostContent(event: NostrEvent): EmbeddedPost? {
@@ -133,7 +143,7 @@ class Fetcher(
         val event = newest(query(relays, filter))
             ?: followsFallback(hex, filter, ::newest)
             ?: return emptyList()
-        return event.tags.filter { it.size > 1 && it[0] == "p" && it[1].isNotEmpty() }.map { it[1] }
+        return event.tags.mapNotNull { t -> if (t.firstOrNull() == "p") hexId(t.getOrNull(1)) else null }.distinct()
     }
 
     private suspend fun followsFallback(hex: String, filter: Filter, newest: (List<NostrEvent>) -> NostrEvent?): NostrEvent? {
@@ -235,7 +245,7 @@ class Fetcher(
         val nextUntil = boundary?.let { if (until != null) minOf(it, until - 1) else it }
 
         val likedIds = reactions.filter { it.content != "-" }
-            .mapNotNull { r -> r.tags.firstOrNull { it.firstOrNull() == "e" }?.getOrNull(1)?.takeIf { it.isNotEmpty() } }
+            .mapNotNull(::getRepostedEventId)
         if (likedIds.isEmpty()) return LikesPage(emptyList(), reactions.size, nextUntil)
 
         val liked = mutableListOf<LikedPostContent>()
