@@ -143,6 +143,11 @@ dependencies {
     implementation(libs.media3.ui)
     implementation(libs.secp256k1.jni.android)
 
+    // not used directly: media3 asks for guava 33.3.1, which has CVE-2026-102554
+    constraints {
+        implementation(libs.guava) { because("CVE-2026-102554, fixed in 33.7.2") }
+    }
+
     testImplementation(libs.junit)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.mockwebserver)
