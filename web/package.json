@@ -22,8 +22,8 @@
   "devDependencies": {
     "esbuild": "^0.25.12",
     "fake-indexeddb": "^6.2.5",
-    "linkedom": "^0.18.13",
+    "linkedom": "^0.18.15",
     "typescript": "^5.7.0",
-    "vite": "^6.0.0"
+    "vite": "^6.4.6"
   }
 }

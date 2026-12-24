@@ -15,5 +15,8 @@
     "dev": "npm run dev -w web",
     "digest": "npm run build:lib && npm run digest -w digest",
     "build:server": "npm run build -w server"
+  },
+  "overrides": {
+    "htmlparser2": "^11.0.0"
   }
 }
