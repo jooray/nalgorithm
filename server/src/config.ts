@@ -103,7 +103,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
       apiKey: need('VENICE_API_KEY'),
       scoringModel: env.SCORING_MODEL ?? 'jev-latest',
       digestModel: env.DIGEST_MODEL ?? 'deepseek-v4-1-flash-1214',
-      digestFallbackModel: env.DIGEST_FALLBACK_MODEL ?? 'claude-sonnet-5-5',
+      digestFallbackModel: env.DIGEST_FALLBACK_MODEL ?? 'claude-sonnet-5-6',
       humanizerModel: env.HUMANIZER_MODEL ?? 'deepseek-v4-1-flash-1214',
       humanizerEnabled: env.HUMANIZER_ENABLED !== 'false',
       learnerModel: env.LEARNER_MODEL ?? 'deepseek-v4-1-flash-1214',

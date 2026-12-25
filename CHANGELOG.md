@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.19.4 — 2026-12-25
+
+Newer Claude among the suggested models, and fixed dependencies.
+
+### Models
+- Claude Sonnet 5.6 replaces 5.5 in the digest model suggestions and as the hosted server's default digest fallback. Android gets it with its next release.
+
+### Security
+- Fixed the known vulnerabilities in ws, vite, source-map-js and domutils.
+
 ## 0.19.3 — 2026-12-24
 
 People you follow no longer go missing because of one broken entry.
