@@ -12,7 +12,7 @@ export interface ServerConfig {
   databaseUrl: string
   /**
    * Public base URL of the API, no trailing slash, for example
-   * `https://cypherpunk.today/nalgorithm/api`. The login challenge is bound to
+   * `https://nalgorithm.cypherpunk.today/app/api`. The login challenge is bound to
    * `<publicUrl>/auth/login`, so a signed login for another site is useless here.
    */
   publicUrl: string

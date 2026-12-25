@@ -5,10 +5,11 @@
 Newer Claude among the suggested models, and fixed dependencies.
 
 ### Models
-- Claude Sonnet 5.6 replaces 5.5 in the digest model suggestions and as the hosted server's default digest fallback. Android gets it with its next release.
+- Claude Sonnet 5.6 replaces 5.5 in the digest model suggestions and as the hosted server's default digest fallback. Android 1.0.6 does the same.
 
 ### Security
 - Fixed the known vulnerabilities in ws, vite, source-map-js and domutils.
+- Android 1.0.6 updates Guava to 33.7.2 (CVE-2026-102554).
 
 ## 0.19.3 — 2026-12-24
 
